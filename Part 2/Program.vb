@@ -21,6 +21,55 @@ Module Program
         Return Grid
     End Function
     
+    Sub TryHorizontal(Byref Grid as String(,), Occurrances as Dictionary(Of String, List(Of string)))
+        
+    End Sub
+    
+    Function GetCommonNeighbor(Occurrances as Dictionary(Of String, List(Of String)), A as String, B as string, Isnt as string) as String
+        Dim AdjacentsA as List(Of String) = Occurrances(A)
+        For each AdjacentB as string in Occurrances(B)
+            If AdjacentsA.Contains(AdjacentB) and AdjacentB <> Isnt
+                Return AdjacentB
+            End If
+        Next
+    End Function
+    
+    Function MiddleLoop(Occurrances as Dictionary(Of String, List(Of String)), EdgeMiddle as String()) as List(Of String)
+        Dim Sides as String() = {EdgeMiddle(0), EdgeMiddle(2)}, Middle = EdgeMiddle(1), Done as new List(Of String)({Middle})
+        Do
+            Try
+                Middle = NextMiddle(Occurrances, Middle, Sides, Done)
+                Done.Add(Middle)
+                Sides = FindCommonNeighbors(Occurrances, Middle, Sides, Done)
+            Catch Ex as Exception
+                Return Done
+            End Try
+        Loop
+    End Function
+
+    Function NextMiddle(Occurrances as Dictionary(Of String, List(Of String)), CurrentMiddle as String, Neighbors as String(), Done as List(Of String)) as string
+        Dim CurrentNeighbors as List(Of String) = Occurrances(CurrentMiddle)
+        For each Neighbor in CurrentNeighbors
+            If Not Neighbors.Contains(neighbor) and Not Done.Contains(Neighbor)
+                Return Neighbor
+            End If
+        Next
+    End Function
+
+    Function FindCommonNeighbors(Occurrances as Dictionary(Of String, List(Of string)), Middle as String, Neighbors as String(), Done as List(Of String)) as String()
+        Dim NeighborNeighbors as List(Of String), MiddleNeighbors as List(Of String) = Occurrances(Middle), FinalNeighbors(1) as String, Match as string
+        For N as integer = 0 to 1
+            NeighborNeighbors = Occurrances(Neighbors(N))
+            For each NeighborNeighbor as string in NeighborNeighbors
+                If MiddleNeighbors.Contains(NeighborNeighbor) and Not Done.Contains(NeighborNeighbor)
+                    Match = NeighborNeighbor
+                End If
+            Next
+            FinalNeighbors(N) = Match
+        Next
+        Return FinalNeighbors
+    End Function
+    
     Function BuildDict(Inp as String()) as Dictionary(Of String, List(Of String))
         Dim SplitLine as String(), Connections as String(), Occurrances as new Dictionary(Of String, List(Of String))
         For each Line as string in Inp
